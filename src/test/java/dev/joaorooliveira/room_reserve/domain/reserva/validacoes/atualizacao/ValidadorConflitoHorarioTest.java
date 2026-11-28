@@ -95,5 +95,14 @@ class ValidadorConflitoHorarioTest {
         assertThrows(RegraNegocioException.class, () ->
                 validador.validar(reserva, sala, data, horaInicio, horaFim)
         );
+        verify(reservaRepository)
+                .existsBySalaIdAndDataAndStatusAndHoraFimAfterAndHoraInicioBeforeAndIdNot(
+                        sala.getId(),
+                        data,
+                        StatusReservaTipo.AGENDADA,
+                        horaInicio,
+                        horaFim,
+                        reserva.getId()
+                );
     }
 }
