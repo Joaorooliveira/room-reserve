@@ -16,6 +16,7 @@ import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -46,17 +47,26 @@ class ValidadorConflitoHorarioTest {
 
         when(reservaRepository
                 .existsBySalaIdAndDataAndStatusAndHoraFimAfterAndHoraInicioBeforeAndIdNot(
-                        1L,
+                        sala.getId(),
                         data,
                         StatusReservaTipo.AGENDADA,
                         horaInicio,
                         horaFim,
-                        10L
+                        reserva.getId()
                 )).thenReturn(false);
 
         assertDoesNotThrow(() ->
                 validador.validar(reserva, sala, data, horaInicio, horaFim)
         );
+        verify(reservaRepository)
+                .existsBySalaIdAndDataAndStatusAndHoraFimAfterAndHoraInicioBeforeAndIdNot(
+                        sala.getId(),
+                        data,
+                        StatusReservaTipo.AGENDADA,
+                        horaInicio,
+                        horaFim,
+                        reserva.getId()
+                );
     }
 
     @Test
@@ -74,12 +84,12 @@ class ValidadorConflitoHorarioTest {
 
         when(reservaRepository
                 .existsBySalaIdAndDataAndStatusAndHoraFimAfterAndHoraInicioBeforeAndIdNot(
-                        1L,
+                        sala.getId(),
                         data,
                         StatusReservaTipo.AGENDADA,
                         horaInicio,
                         horaFim,
-                        10L
+                        reserva.getId()
                 )).thenReturn(true);
 
         assertThrows(RegraNegocioException.class, () ->
